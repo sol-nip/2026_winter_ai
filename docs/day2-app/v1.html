@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-맛 -대한민국맛집지도-</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1b1412);--ink:light-dark(#241a17,#f7ece7);--sub:light-dark(#6b5a54,#c3aea6);
+--line:light-dark(#e6dbd6,#46352f);--soft:light-dark(#faf4f1,#271d1a);
+--red:light-dark(#c4301c,#d8452f);--redink:light-dark(#b02713,#ff9a86);
+--cafe:light-dark(#0b6b74,#1a8a94);--cafeink:light-dark(#0b6b74,#7fdbe3);
+--warn:#ffd23f;--land:light-dark(#f4ece4,#2a211d);--river:light-dark(#a9d3e6,#23495a);--hill:light-dark(#cfdfbd,#33422b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cafe);outline-offset:2px}
+header{background:var(--red);color:#fff;padding:18px max(16px,3vw);display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(25px,5vw,38px);line-height:1.1;margin:0;flex:1 1 260px;letter-spacing:-.02em}
+header p{margin:0;flex:1 1 100%;font-size:15px}
+#lang{background:#fff;color:#a02410;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);max-width:1400px;margin:auto}
+form{padding:18px 16px 40px;border-right:1px solid var(--line)}
+fieldset{border:0;padding:0;margin:0 0 24px}
+legend{font-weight:700;font-size:17px;padding:0;margin-bottom:6px}
+.hint{font-size:14px;color:var(--sub);margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:22px;min-height:44px;padding:0 14px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.no .chips button[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#241a17}
+.add{display:flex;gap:7px;margin-top:9px}
+input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+.btn{border:1.5px solid var(--ink);background:none;border-radius:8px;min-height:46px;padding:0 14px;font-weight:700;white-space:nowrap}
+.msg{font-size:14px;margin:7px 0 0;min-height:1.4em}
+.more{border:0;background:none;text-decoration:underline;min-height:44px;padding:0 4px;font-size:15px}
+#right{padding:16px max(16px,1.6vw) 60px}
+#mapbox{position:relative;border-radius:12px;overflow:hidden;background:var(--land)}
+#map{display:block;width:100%;height:clamp(330px,52vh,520px);touch-action:none;cursor:grab}
+#map.pick{cursor:crosshair}
+#zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+#zoom button{width:44px;height:44px;border:0;border-radius:8px;background:var(--bg);font-size:21px;font-weight:700;box-shadow:0 1px 4px #0004}
+#banner{position:absolute;left:10px;top:10px;right:64px;background:var(--warn);color:#241a17;padding:9px 12px;border-radius:8px;font-weight:700;font-size:15px}
+svg text{font-family:inherit;pointer-events:none}
+.mk{cursor:pointer}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--sub);margin:8px 0 18px}
+.key i{display:inline-block;width:14px;height:14px;background:var(--red);border-radius:50%;vertical-align:-2px;margin-right:6px}
+.key .f{background:var(--cafe);border-radius:3px}.key .h{background:var(--ink);transform:rotate(45deg) scale(.8);border-radius:0}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:8px}
+#tabs button{border:0;background:none;min-height:48px;font-weight:700;padding:4px}
+#tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h2{font-size:24px;line-height:1.2;margin:26px 0 4px;color:var(--redink)}
+h2.f{color:var(--cafeink)}
+.low{font-size:15px;font-weight:700;color:var(--sub);margin:22px 0 8px}
+article{border-top:1px solid var(--line);padding:18px 0 20px;scroll-margin-top:12px}
+article.on{background:var(--soft);box-shadow:0 0 0 10px var(--soft)}
+.top{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}
+.f .num{background:var(--cafe);border-radius:7px}
+h3{font-size:20px;line-height:1.25;margin:0}
+h3 small{font-weight:400;font-size:15px;color:var(--sub);display:block}
+.cat{font-size:14px;font-weight:700;color:var(--redink)}.f .cat{color:var(--cafeink)}
+.pct{margin-left:auto;text-align:right;flex:none;font-size:13px;color:var(--sub);line-height:1.3}
+.pct b{display:block;font-size:25px;color:var(--ink);line-height:1.1}
+article p{margin:8px 0;max-width:70ch}
+.why{font-weight:700}
+.tag{display:inline-block;background:var(--warn);color:#241a17;font-weight:700;font-size:14px;border-radius:5px;padding:1px 8px;margin:2px 4px 2px 0}
+.hl{display:inline-block;border:1.5px solid currentColor;color:var(--redink);font-weight:700;font-size:14px;border-radius:5px;padding:0 7px;margin:2px 4px 2px 0}
+.crit{display:grid;grid-template-columns:max-content minmax(60px,150px) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px;margin:10px 0}
+.bar{height:9px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cafe)}
+.go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.go div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4}
+.go b{display:block;font-size:16px}.go .best{border:2px solid var(--cafe)}
+.go em{font-style:normal;font-weight:700;color:var(--cafeink);display:block}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+ul.menu{list-style:none;margin:0;padding:0}
+.menu li{padding:10px 0;border-top:1px dashed var(--line)}
+.menu li.bad{background:color-mix(in srgb,var(--warn) 20%,transparent);padding-inline:10px;margin-inline:-10px}
+.menu .n{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.menu .d{font-size:15px}.menu .s{font-size:14px;color:var(--sub)}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px}
+a{color:var(--cafeink)}.links a{min-height:44px;display:inline-flex;align-items:center}
+.note{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:16px;margin-top:30px}
+.note li{margin-bottom:6px}.note ul{padding-left:20px}
+#jump{display:none}
+@media(max-width:860px){main{display:block}form{border:0;padding-bottom:10px}
+#jump{display:block;position:sticky;bottom:10px;width:100%;border:0;border-radius:10px;background:var(--ink);color:var(--bg);min-height:50px;font-weight:700;z-index:3}
+#map{height:380px}.go{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><h1>K-맛 -대한민국맛집지도-</h1><button id="lang" type="button">English</button><p id="intro"></p></header>
+<main>
+<form id="form" autocomplete="off"></form>
+<div id="right">
+<div id="mapbox"><svg id="map" role="group"></svg><div id="banner" hidden></div>
+<div id="zoom"><button type="button" id="zin">+</button><button type="button" id="zout">−</button><button type="button" id="zfit">⤢</button></div></div>
+<div class="key" id="key"></div>
+<div id="tabs"></div>
+<p class="hint" id="order"></p>
+<div id="list" aria-live="polite"></div>
+<div class="note" id="note"></div>
+</div>
+</main>
+<script>
+{
+/* ───── 언어 ───── */
+let L=/^ko/i.test(navigator.language||'ko')?0:1;
+const T=a=>Array.isArray(a)?a[L]:a;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const won=n=>'₩'+n.toLocaleString('en-US');
+
+/* ───── 맛 축: 숫자열의 순서와 같음 (0~5) ───── */
+const TASTE=[['매운맛','Spicy'],['단맛','Sweet'],['짠맛','Salty'],['새콤한 맛','Tangy'],['감칠맛','Savory (umami)'],['진하고 기름진 맛','Rich'],['담백한 맛','Light & clean'],['고소한 맛','Nutty'],['불향','Smoky, grilled'],['쌉쌀한 맛','Bitter']];
+const FORM={soup:['국물','broth'],noodle:['면','noodles'],rice:['밥','rice'],grill:['구이','grilled'],fried:['튀김·부침','fried'],dumpling:['만두','dumplings'],chicken:['닭고기','chicken'],beef:['소고기','beef'],pork:['돼지고기','pork'],seafood:['해산물','seafood'],raw:['날음식','raw'],veg:['채소','vegetables'],cold:['차가운 음식','cold dish'],stew:['끓이는 요리','cooked in a pot'],bread:['빵','bread'],dessert:['디저트','dessert'],ice:['아이스크림·빙수','ice cream or shaved ice'],drink:['음료','drink'],coffee:['커피','coffee'],sauce:['양념','sauce'],cheese:['유제품','dairy']};
+
+/* ───── 여행자가 아는 음식: 이름, 나라, 맛, 형태 ───── */
+const FOODS=[
+['ramen',['라멘·라면','Ramen'],'JP','1130552100','soup noodle pork'],
+['sushi',['초밥·회','Sushi / sashimi'],'JP','0121414000','raw seafood rice'],
+['yakitori',['야키토리','Yakitori'],'JP','0230431140','grill chicken'],
+['soba',['소바','Soba'],'JP','0121405310','noodle cold'],
+['hotpot',['훠궈','Hot pot'],'CN','4031551100','soup stew beef'],
+['mapo',['마파두부','Mapo tofu'],'CN','5140541100','sauce rice'],
+['xlb',['샤오롱바오·만두','Soup dumplings'],'CN','0121542100','dumpling pork'],
+['bnoodle',['우육면','Beef noodle soup'],'TW','2130542000','soup noodle beef'],
+['boba',['버블티','Bubble tea'],'TW','0400031101','drink dessert'],
+['pho',['쌀국수','Pho'],'VN','1121415000','soup noodle beef'],
+['banhmi',['반미','Banh mi'],'VN','2122422110','bread pork veg'],
+['padthai',['팟타이','Pad Thai'],'TH','2333431410','noodle seafood sauce'],
+['tomyum',['똠얌꿍','Tom yum'],'TH','4124412000','soup seafood stew'],
+['nasi',['나시고렝','Nasi goreng'],'ID','3230441130','rice fried chicken'],
+['laksa',['락사','Laksa'],'SG','4131551300','soup noodle seafood'],
+['curry',['커리','Curry'],'IN','4131450200','sauce rice chicken'],
+['burger',['햄버거','Burger'],'US','0131451020','bread beef grill'],
+['steak',['스테이크','Steak'],'US','0020551040','grill beef'],
+['ribs',['바비큐','American barbecue'],'US','1431550050','grill pork sauce'],
+['wings',['프라이드치킨','Fried chicken'],'US','1031440210','fried chicken'],
+['csoup',['치킨수프','Chicken soup'],'US','0021415000','soup chicken'],
+['taco',['타코','Tacos'],'MX','3122432030','pork sauce veg'],
+['kebab',['케밥','Kebab'],'TR','2031441040','grill beef bread'],
+['tartare',['타르타르 스테이크','Steak tartare'],'FR','0121443200','raw beef cold'],
+['croissant',['크루아상','Croissant'],'FR','0210150300','bread dessert'],
+['macaron',['마카롱·케이크','Macarons / cake'],'FR','0500040300','dessert'],
+['pasta',['파스타','Pasta'],'IT','1131442200','noodle sauce'],
+['pizza',['피자','Pizza'],'IT','1132451120','bread cheese'],
+['gelato',['젤라토·아이스크림','Gelato / ice cream'],'IT','0500042100','ice dessert cheese'],
+['espresso',['에스프레소·커피','Espresso / coffee'],'IT','0101021215','coffee drink'],
+['paella',['파에야','Paella'],'ES','1031531120','rice seafood'],
+['fish',['피시앤칩스','Fish and chips'],'GB','0031341100','fried seafood'],
+['afternoon',['스콘과 차','Scones and tea'],'GB','0310032201','bread drink dessert'],
+['salad',['샐러드볼','Salad bowl'],'US','0112215200','veg rice cold']
+];
+const NAT={JP:['일본','Japan'],CN:['중국','China'],TW:['대만','Taiwan'],HK:['홍콩','Hong Kong'],US:['미국','United States'],VN:['베트남','Vietnam'],TH:['태국','Thailand'],ID:['인도네시아','Indonesia'],SG:['싱가포르','Singapore'],MY:['말레이시아','Malaysia'],PH:['필리핀','Philippines'],IN:['인도','India'],AU:['호주','Australia'],CA:['캐나다','Canada'],GB:['영국','United Kingdom'],FR:['프랑스','France'],DE:['독일','Germany'],IT:['이탈리아','Italy'],ES:['스페인','Spain'],MX:['멕시코','Mexico'],TR:['튀르키예','Türkiye'],XX:['그 밖의 나라','Other']};
+const NEAR={HK:['CN'],MY:['SG','ID'],AU:['GB','US'],CA:['US','GB'],DE:['TR','FR'],PH:['ID','US']};
+
+/* ───── 비선호 재료, 건강 ───── */
+const AVOID={pork:['돼지고기','Pork'],beef:['소고기','Beef'],chicken:['닭고기','Chicken'],seafood:['해산물','Seafood'],raw:['날음식','Raw food'],garlic:['마늘','Garlic'],kimchi:['김치','Kimchi'],offal:['내장','Offal'],noodle:['면','Noodles'],fried:['튀김·부침','Fried food'],bean:['팥·콩','Beans'],dairy:['유제품','Dairy']};
+const HEALTH={
+diabetes:[['당뇨','Diabetes'],['sugar','carb']],lipid:[['고지혈증','High cholesterol'],['fat']],bp:[['고혈압','High blood pressure'],['salt']],gout:[['통풍','Gout'],['purine']],kidney:[['신장질환','Kidney disease'],['salt']],
+awheat:[['밀 알레르기','Wheat allergy'],['wheat']],abuck:[['메밀 알레르기','Buckwheat allergy'],['buck']],ashell:[['갑각류·조개 알레르기','Shellfish allergy'],['shell']],anut:[['견과류 알레르기','Nut allergy'],['nut']],amilk:[['우유 알레르기','Milk allergy'],['milk']],aegg:[['달걀 알레르기','Egg allergy'],['egg']]};
+const HT={sugar:['당류가 많은 편','high in sugar'],carb:['정제 탄수화물이 많은 편','high in refined carbs'],fat:['포화지방이 많은 편','high in saturated fat'],salt:['나트륨이 많은 편','high in sodium'],purine:['퓨린이 많은 편','high in purines'],wheat:['밀 포함 가능','may contain wheat'],buck:['메밀 포함 가능','may contain buckwheat'],shell:['갑각류·조개 포함 가능','may contain shellfish'],nut:['견과류 포함 가능','may contain nuts'],milk:['우유 포함 가능','may contain milk'],egg:['달걀 포함 가능','may contain egg']};
+const CRIT={hy:['위생','Hygiene'],di:['숙소와의 거리','Distance from my stay'],pr:['가격 부담','Low price'],ra:['평점','Rating']};
+
+/* ───── 음식점 자료 (2026-12-22 정리) ─────
+ 메뉴: m(한글, 영문, 가격 또는 0, 맛 10자리, 형태, 재료, 건강, 설명 한/영) */
+const m=(k,e,p,v,f,i,h,d,g)=>({n:[k,e],p,v:[...v].map(Number),f:f.split(' '),i:(i+' '+f).split(' '),h:h?h.split(' '):[],d:[d,g]});
+const SS='https://www.siksinhot.com/P/',PO='https://polle.com/place/';
+const V=[
+{id:'kyoja',c:'r',n:['명동교자 본점','Myeongdong Kyoja'],a:['중구 명동10길 29','29 Myeongdong 10-gil, Jung-gu'],st:['명동역·을지로입구역','Myeongdong / Euljiro 1-ga stn.'],p:[37.5626,126.9856],r:[4.1,166,'식신',SS+'120353'],pt:1,hy:1,
+rv:['진한 닭 육수와 마늘 향 강한 김치로 유명해요. 줄이 길지만 빨리 줄어드는 편이라는 평이 많아요.','Known for thick chicken broth and very garlicky kimchi. Long lines, but they move fast.'],m:[
+m('칼국수','Kalguksu (knife-cut noodle soup)',11000,'1131543200','soup noodle chicken','garlic','salt carb wheat egg','닭 육수에 부드러운 면과 고기 고명을 올린 국수','Soft wheat noodles in rich chicken broth with minced meat'),
+m('만두','Mandu (steamed dumplings)',12000,'0131542100','dumpling pork','garlic','salt wheat','돼지고기와 채소를 넣어 찐 만두','Steamed dumplings with pork and vegetables'),
+m('비빔국수','Bibim-guksu (spicy cold noodles)',11000,'4332412100','noodle cold sauce','garlic','salt carb wheat','매콤새콤한 양념에 비빈 차가운 국수','Cold noodles in a spicy, tangy sauce')]},
+{id:'hadong',c:'r',n:['하동관 명동본점','Hadongkwan'],a:['중구 명동9길 12','12 Myeongdong 9-gil, Jung-gu'],st:['을지로입구역','Euljiro 1-ga stn.'],p:[37.5643,126.9853],r:[4.0,167,'식신',SS+'29781'],pt:2,ck:1,
+rv:['맑고 깊은 소고기 국물이 특징이고, 얇은 고기와 내장이 함께 나온다는 평이에요.','Praised for clear, deep beef broth served with thin beef slices and tripe.'],m:[
+m('곰탕','Gomtang (clear beef soup with rice)',0,'0021534100','soup beef rice','offal','salt purine carb','한우를 오래 고아 밥을 말아 내는 맑은 국','Slow-simmered beef soup with the rice already in it'),
+m('수육','Suyuk (boiled beef platter)',0,'0021542100','beef','offal','fat purine','삶은 소고기를 얇게 썬 요리','Thinly sliced boiled beef')]},
+{id:'tosok',c:'r',n:['토속촌 삼계탕','Tosokchon Samgyetang'],a:['종로구 자하문로5길 5','5 Jahamun-ro 5-gil, Jongno-gu'],st:['경복궁역','Gyeongbokgung stn.'],p:[37.5778,126.9717],r:[3.9,131,'뽈레',PO+'1SveOm/'],pt:3,
+rv:['경복궁 옆의 큰 한옥 식당이에요. 국물이 걸쭉하고 고소하며, 식사 시간에는 줄을 서요.','A large hanok restaurant by the palace with thick, nutty broth. Expect a line at mealtimes.'],m:[
+m('삼계탕','Samgyetang (ginseng chicken soup)',0,'0021434400','soup chicken rice','garlic','salt nut','어린 닭에 찹쌀, 인삼, 견과를 넣고 끓인 보양식','Whole young chicken stuffed with sticky rice, ginseng and nuts'),
+m('전기구이통닭','Rotisserie chicken',0,'0031441230','grill chicken','','salt fat','기름을 빼며 통째로 구운 닭','Whole chicken roasted until the fat drips off')]},
+{id:'woo',c:'r',n:['우래옥 본점','Wooraeok'],a:['중구 창경궁로 62-29','62-29 Changgyeonggung-ro, Jung-gu'],st:['을지로4가역','Euljiro 4-ga stn.'],p:[37.5682,126.9987],r:[4.4,573,'뽈레',PO+'41ciFA/'],pt:4,
+rv:['소고기 향이 진한 육수로 평양냉면 입문자에게 자주 추천돼요. 가격이 높고 오래 기다릴 수 있어요.','Often suggested as a first Pyongyang naengmyeon for its beefy broth. Pricey, and waits can be long.'],m:[
+m('평양냉면','Pyongyang naengmyeon (cold buckwheat noodles)',18000,'0021505300','noodle cold beef soup','kimchi','salt carb buck wheat','차가운 소고기 육수에 메밀면을 만 국수','Buckwheat noodles in chilled beef broth'),
+m('불고기','Bulgogi (sweet soy-marinated beef)',46000,'0430531140','grill beef sauce','garlic','sugar salt fat purine','달콤한 간장 양념 소고기를 상에서 구워 먹는 요리 (1인 150g)','Beef in sweet soy marinade, grilled at your table (150 g)'),
+m('비빔냉면','Bibim naengmyeon (spicy cold noodles)',0,'3323412100','noodle cold sauce beef','garlic kimchi','salt sugar carb buck wheat','새콤달콤하고 매콤한 양념에 비빈 냉면','Cold noodles in a sweet, tangy, spicy sauce')]},
+{id:'bu',c:'r',n:['부촌육회','Buchon Yukhoe'],a:['종로구 종로 200-12 (광장시장)','200-12 Jong-ro, Jongno-gu (Gwangjang Market)'],st:['종로5가역','Jongno 5-ga stn.'],p:[37.5706,126.9992],r:[4.1,133,'뽈레',PO+'34qiru/'],pt:3,
+rv:['육회가 신선하고 배와 양념의 조화가 좋다는 평이 많아요. 인기가 많아 자주 기다려요.','Reviewers like the fresh beef with pear and seasoning. Popular, so expect to wait.'],m:[
+m('육회','Yukhoe (Korean beef tartare)',0,'0221443400','raw beef cold','garlic','purine egg','생소고기를 배, 참기름과 함께 먹는 요리','Raw beef with pear and sesame oil'),
+m('육회비빔밥','Yukhoe bibimbap',0,'2221443400','raw beef rice veg','garlic','purine egg carb','밥과 채소에 육회를 올려 비벼 먹는 밥','Rice and vegetables mixed with beef tartare'),
+m('육회낙지탕탕이','Beef tartare with raw octopus',38000,'0121443300','raw beef seafood cold','garlic','purine shell egg','육회와 산낙지를 함께 먹는 요리. 낙지는 잘게 씹어 드세요','Raw beef with live octopus. Chew the octopus very well')]},
+{id:'soon',c:'r',n:['순희네 빈대떡','Soonhee-ne Bindaetteok'],a:['종로구 종로5가 138-9 (광장시장)','138-9 Jongno 5-ga, Jongno-gu (Gwangjang Market)'],st:['종로5가역','Jongno 5-ga stn.'],p:[37.5701,126.9999],r:[4.1,119,'식신',SS+'351471'],pt:1,
+rv:['겉은 바삭하고 속은 두툼한 녹두전이 인기예요. 시장 안이라 자리는 소박해요.','Loved for thick, crisp mung-bean pancakes. Simple seating inside the market.'],m:[
+m('녹두빈대떡','Bindaetteok (mung-bean pancake)',0,'0021442500','fried veg','bean pork','fat salt','녹두를 갈아 숙주와 함께 두툼하게 부친 전','Ground mung beans and sprouts, fried thick and crisp'),
+m('고기완자','Meat patties',0,'0021551200','fried pork','garlic','fat salt egg wheat','다진 고기를 동그랗게 부친 완자','Pan-fried minced meat patties'),
+m('떡볶이','Tteokbokki (spicy rice cakes)',0,'4430421000','sauce','','sugar carb salt wheat','매콤달콤한 고추장 떡 요리','Chewy rice cakes in sweet-spicy chili sauce')]},
+{id:'mabok',c:'r',n:['마복림 떡볶이','Mabongnim Tteokbokki'],a:['중구 다산로35길 5','5 Dasan-ro 35-gil, Jung-gu'],st:['신당역','Sindang stn.'],p:[37.5637,127.0165],r:[3.4,77,'뽈레',PO+'5GDTgr/'],pt:1,
+rv:['1953년에 시작한 떡볶이 골목의 원조예요. 많이 맵지 않고 달콤하며, 볶음밥 마무리가 인기예요.','The 1953 original of Tteokbokki Town. Sweeter than it is hot; finishing with fried rice is popular.'],m:[
+m('즉석떡볶이 2인 세트','Tteokbokki pot for two',0,'3430432000','stew sauce noodle','','sugar carb salt wheat egg','고추장과 춘장 양념에 떡과 사리를 끓여 먹는 요리','Rice cakes and noodles cooked at your table in chili and black-bean sauce'),
+m('볶음밥','Fried rice in the leftover sauce',0,'3230441200','rice fried sauce','','salt carb','남은 양념에 밥과 김을 볶은 마무리','Rice and seaweed fried in the remaining sauce')]},
+{id:'jinmi',c:'r',n:['진미식당','Jinmi Sikdang'],a:['마포구 마포대로 186-6','186-6 Mapo-daero, Mapo-gu'],st:['공덕역·애오개역','Gongdeok / Aeogae stn.'],p:[37.5495,126.9548],r:[4.2,121,'식신',SS+'244388'],pt:4,
+rv:['비린 맛이 적고 알이 꽉 찬 간장게장으로 유명해요. 메뉴가 하나라 앉으면 바로 준비돼요.','Famous for roe-filled crab with little fishiness. There is one menu, so food comes right away.'],m:[
+m('간장게장 정식','Ganjang-gejang (raw soy-marinated crab set)',0,'0240543000','raw seafood rice cold','garlic','salt shell purine wheat','생꽃게를 간장에 숙성해 밥과 함께 먹는 요리','Raw blue crab aged in soy sauce, eaten with rice')]},
+{id:'okdong',c:'r',n:['옥동식','Okdongsik'],a:['마포구 양화로7길 44-10','44-10 Yanghwa-ro 7-gil, Mapo-gu'],st:['합정역','Hapjeong stn.'],p:[37.552,126.9152],r:0,pt:2,
+rv:['맑고 깔끔한 돼지 국물이 특징이에요. 자리가 10석 정도라 기다릴 수 있어요.','Known for a remarkably clear pork broth. About ten seats, so there is often a wait.'],m:[
+m('돼지곰탕 (특)','Dwaeji-gomtang (clear pork soup with rice)',17000,'0021525100','soup pork rice','','salt carb','흑돼지 살코기로 끓인 맑은 국에 밥을 만 음식','Clear black-pork broth with rice and thin pork slices'),
+m('김치만두','Kimchi dumplings',7000,'2022431000','dumpling pork','kimchi garlic','salt wheat','김치와 고기를 넣은 만두','Dumplings with kimchi and meat')]},
+{id:'manjok',c:'r',n:['만족오향족발 시청점','Manjok Ohyang Jokbal'],a:['중구 서소문로 134-7','134-7 Seosomun-ro, Jung-gu'],st:['시청역','City Hall stn.'],p:[37.5627,126.9757],r:[4.0,148,'식신',SS+'13226'],pt:3,ck:1,
+rv:['따뜻하고 부드러운 족발이 특징이에요. 주문은 키오스크, 반찬은 셀프바를 이용해요.','Warm, tender pork. Order at a kiosk and take side dishes from the self-serve bar.'],m:[
+m('오향족발','Jokbal (five-spice braised pig’s trotters)',0,'0330551100','pork','garlic','fat salt sugar purine','향신료와 간장에 졸인 돼지 족','Pig’s trotters braised in soy sauce and five-spice'),
+m('비빔국수','Spicy mixed noodles',0,'4332411100','noodle cold sauce','garlic','salt carb wheat buck','매콤새콤한 국수','Spicy, tangy cold noodles')]},
+{id:'gye',c:'r',n:['계열사','Gyeyeolsa'],a:['종로구 백석동길 7','7 Baekseokdong-gil, Jongno-gu'],st:['경복궁역에서 버스','bus from Gyeongbokgung stn.'],p:[37.5937,126.9672],r:[3.8,98,'식신',SS+'316036'],pt:3,
+rv:['얇고 바삭한 옛날식 치킨과 큼직한 감자가 나와요. 월요일은 쉬고 주말은 붐벼요.','Thin-crusted, old-style fried chicken with big potato wedges. Closed Mondays, busy on weekends.'],m:[
+m('후라이드치킨','Fried chicken',24000,'0031440310','fried chicken','','fat salt wheat','얇은 튀김옷의 치킨과 통감자. 보통 2~3명이 나눠 먹어요','Thin, crisp chicken with potato wedges. Usually shared by 2–3'),
+m('골뱅이소면','Spicy whelk salad with noodles',25000,'4323411100','seafood noodle sauce cold','garlic','salt shell wheat','골뱅이와 채소를 매콤새콤하게 무친 요리','Sea snails and vegetables in a spicy, tangy dressing')]},
+{id:'jin',c:'r',n:['진옥화할매 원조닭한마리','Jin Ok-hwa Halmae Dakhanmari'],a:['종로구 종로40가길 18','18 Jong-ro 40ga-gil, Jongno-gu'],st:['동대문역·종로5가역','Dongdaemun / Jongno 5-ga stn.'],p:[37.5703,127.0058],r:[3.9,0,'식신','https://www.siksinhot.com/theme/magazine/17512'],pt:2,
+rv:['맑은 국물에 닭을 끓여 먹고 칼국수로 마무리해요. 떡 추가를 추천하는 평이 많아요.','Chicken simmered in clear broth, finished with noodles. Many suggest adding rice cakes.'],m:[
+m('닭한마리','Dakhanmari (whole chicken hot pot)',33000,'0021435100','soup chicken stew','garlic','salt','닭 한 마리를 상에서 끓여 소스에 찍어 먹는 전골. 2~3인분','A whole chicken simmered at your table with a dipping sauce. Serves 2–3'),
+m('국수사리','Noodles for the pot',2000,'0021424100','soup noodle chicken','garlic','carb salt wheat','남은 국물에 끓이는 칼국수','Fresh noodles cooked in the remaining broth')]},
+{id:'gosari',c:'r',n:['고사리 익스프레스 신당','Gosari Express Sindang'],a:['중구 퇴계로85길 12-10 1층','1F, 12-10 Toegye-ro 85-gil, Jung-gu'],st:['신당역','Sindang stn.'],p:[37.5655,127.019],r:0,pt:2,
+rv:['모든 메뉴가 비건이에요. 고사리 오일 소스로 진한 감칠맛을 내는 것으로 소개돼요.','Everything is vegan. Known for the deep savoriness of its fernbrake oil sauce.'],m:[
+m('고사리 들깨 비빔면','Fernbrake and perilla-seed noodles',0,'1021443500','noodle veg sauce cold','garlic','salt wheat carb','고사리 오일과 들깨에 비벼 먹는 비건 국수','Vegan noodles with fernbrake oil and perilla seeds'),
+m('고사리 누들 떡볶이','Fernbrake noodle tteokbokki',0,'4330432200','sauce noodle veg','garlic','salt carb sugar wheat','고사리를 넣은 매콤한 비건 떡볶이','Spicy vegan rice cakes and noodles with fernbrake')]},
+{id:'gold',c:'r',n:['금돼지식당','Geumdwaeji Sikdang'],a:['중구 다산로 149','149 Dasan-ro, Jung-gu'],st:['약수역','Yaksu stn.'],p:[37.5571,127.0115],r:0,pt:3,hy:2,ck:1,
+rv:['뼈가 붙은 두툼한 삼겹살을 직원이 구워 주는 곳으로 알려져 있어요.','Known for thick, bone-in pork belly grilled for you by the staff.'],m:[
+m('본삼겹','Bone-in pork belly barbecue',0,'0030551150','grill pork','garlic','fat salt','두툼한 삼겹살을 불판에 구워 쌈과 함께 먹는 요리','Thick pork belly grilled at the table and eaten in leaf wraps'),
+m('김치찌개','Kimchi stew',0,'4032542000','soup stew pork rice','kimchi garlic','salt fat','김치와 돼지고기를 끓인 매콤한 찌개','Spicy stew of kimchi and pork')]},
+{id:'mok',c:'r',n:['목멱산방','Mokmyeok Sanbang'],a:['중구 퇴계로20길 71','71 Toegye-ro 20-gil, Jung-gu'],st:['명동역','Myeongdong stn.'],p:[37.5583,126.9853],r:0,pt:2,ck:1,
+rv:['남산 아래의 비빔밥 전문점이에요. 나물을 따로 담아 직접 비벼 먹어요.','A bibimbap specialist below Namsan. Vegetables come separately for you to mix in.'],m:[
+m('산방비빔밥','Vegetable bibimbap',0,'1221325300','rice veg','garlic','carb salt','여러 나물을 밥에 넣고 비벼 먹는 음식. 양념은 따로 조절해요','Rice mixed with seasoned vegetables. You control how much chili sauce to add'),
+m('불고기비빔밥','Bulgogi bibimbap',0,'1330433210','rice veg beef','garlic','carb salt sugar','달콤한 불고기를 올린 비빔밥','Bibimbap topped with sweet soy beef')]},
+{id:'heung',c:'r',n:['오장동 흥남집','Ojang-dong Heungnamjip'],a:['중구 마른내로 114','114 Mareunnae-ro, Jung-gu'],st:['을지로4가역','Euljiro 4-ga stn.'],p:[37.5643,127.0002],r:0,pt:2,ck:1,
+rv:['쫄깃한 고구마 전분 면을 쓰는 함흥식 냉면집으로 알려져 있어요.','Known for Hamheung-style naengmyeon with very chewy starch noodles.'],m:[
+m('회냉면','Hoe-naengmyeon (spicy noodles with marinated raw fish)',0,'4333412200','noodle cold seafood raw sauce','garlic','salt sugar carb','매콤새콤한 양념 회를 올린 비빔냉면','Chewy cold noodles topped with spicy, tangy marinated fish'),
+m('물냉면','Mul-naengmyeon (noodles in cold broth)',0,'0122404100','noodle cold soup beef','','salt carb','시원한 육수에 만 냉면','Chewy noodles in icy broth')]},
+/* 카페 */
+{id:'taegeuk',c:'f',n:['태극당 장충동 본점','Taegeukdang'],a:['중구 동호로24길 7','7 Dongho-ro 24-gil, Jung-gu'],st:['동대입구역','Dongguk Univ. stn.'],p:[37.5595,127.0053],r:[3.7,124,'뽈레',PO+'540O40/'],pt:1,
+rv:['서울에서 가장 오래된 빵집으로 꼽혀요. 바삭한 모나카 아이스크림을 추천하는 평이 많아요.','Regarded as Seoul’s oldest bakery. Reviewers point to the crisp monaka ice cream.'],m:[
+m('모나카 아이스크림','Monaka ice cream wafer',0,'0400032200','ice dessert','dairy','sugar milk wheat','바삭한 과자 속에 우유 아이스크림을 넣은 간식','Milk ice cream inside a crisp wafer shell'),
+m('사라다빵','Korean salad bun',0,'0122242100','bread veg','','wheat egg fat','양배추와 달걀 샐러드를 넣은 옛날 빵','Old-style bun filled with cabbage and egg salad')]},
+{id:'onion',c:'f',n:['어니언 안국점','Cafe Onion Anguk'],a:['종로구 계동길 5','5 Gyedong-gil, Jongno-gu'],st:['안국역','Anguk stn.'],p:[37.5776,126.9868],r:[3.6,94,'뽈레',PO+'57ixoD/'],pt:2,
+rv:['한옥 분위기로 외국인에게 특히 인기예요. 줄이 길고 마루에 앉는 자리는 불편할 수 있어요.','A hanok cafe very popular with visitors. Long lines, and floor seating may be uncomfortable.'],m:[
+m('팡도르','Pandoro (sugar-dusted bread)',0,'0400041200','bread dessert','dairy','sugar carb wheat milk egg','슈거파우더를 듬뿍 뿌린 큰 빵','Tall soft bread under a pile of powdered sugar'),
+m('소금빵','Salt bread',0,'0130141300','bread','dairy','wheat milk fat carb','버터를 넣고 소금을 뿌려 구운 빵','Buttery roll topped with salt'),
+m('커피','Coffee',0,'0101021215','coffee drink','','','에스프레소 음료','Espresso drinks')]},
+{id:'lbm',c:'f',n:['런던 베이글 뮤지엄 안국점','London Bagel Museum Anguk'],a:['종로구 북촌로4길 20','20 Bukchon-ro 4-gil, Jongno-gu'],st:['안국역','Anguk stn.'],p:[37.579,126.9862],r:[3.5,113,'뽈레',PO+'16D13W/'],pt:2,ck:1,
+rv:['베이글과 샌드위치가 유명하지만 평가는 갈리는 편이에요.','Famous for bagels and sandwiches, though reviews are mixed.'],m:[
+m('베이글과 크림치즈','Bagels with cream cheese',0,'0221242200','bread cheese','dairy','wheat milk carb fat','쫄깃한 베이글과 여러 맛의 크림치즈','Chewy bagels with flavored cream cheeses'),
+m('수프','Soup',0,'0121343100','soup','dairy','milk salt wheat','베이글에 곁들이는 수프','Soup to go with a bagel')]},
+{id:'second',c:'f',n:['서울서 둘째로 잘하는 집','Seoul’s Second Best'],a:['종로구 삼청로 122-1','122-1 Samcheong-ro, Jongno-gu'],st:['안국역','Anguk stn.'],p:[37.5847,126.9815],r:[4.4,59,'뽈레',PO+'197zT6/'],pt:1,
+rv:['계피 향 단팥죽과 큰 찹쌀 새알이 인기예요. 양은 적고 쌍화탕은 아주 쓰다는 평이 있어요.','Loved for cinnamon red-bean porridge. Portions are small, and the herbal tea is very bitter.'],m:[
+m('단팥죽','Danpatjuk (sweet red-bean porridge)',0,'0500022400','dessert','bean','sugar carb nut','팥을 곱게 갈아 밤과 찹쌀 새알을 넣은 따뜻한 디저트','Warm red-bean dessert with chestnut and a rice dumpling'),
+m('수정과','Sujeonggwa (cinnamon punch)',0,'1400002001','drink dessert cold','','sugar nut','계피와 생강으로 만든 달고 시원한 음료','Cold, sweet cinnamon-ginger drink'),
+m('쌍화탕','Ssanghwatang (herbal tonic)',0,'0200013205','drink','','nut','한약재를 달인 쓴 전통차. 약을 드시면 먼저 의사에게 물어보세요','Bitter herbal tonic. If you take medicine, ask a doctor first')]},
+{id:'suyeon',c:'f',n:['수연산방','Suyeon Sanbang'],a:['성북구 성북로26길 8','8 Seongbuk-ro 26-gil, Seongbuk-gu'],st:['한성대입구역에서 버스','bus from Hansung Univ. stn.'],p:[37.595,126.995],r:[4.1,94,'식신',SS+'254112'],pt:2,
+rv:['작가 이태준의 옛집을 고친 한옥 찻집이에요. 정원 분위기와 단호박 빙수가 좋다는 평이 많아요.','A hanok tea house in writer Yi Tae-jun’s old home. Loved for its garden and pumpkin bingsu.'],m:[
+m('단호박 빙수','Sweet pumpkin bingsu (shaved ice)',0,'0400033300','ice dessert cold','bean dairy','sugar milk carb','눈꽃 얼음에 단호박과 팥, 떡을 올린 빙수','Fluffy shaved ice with sweet pumpkin, red beans and rice cake'),
+m('대추차','Jujube tea',0,'0400023101','drink','','sugar','대추를 오래 달인 달콤한 전통차','Sweet, thick tea of simmered jujubes')]},
+{id:'fritz',c:'f',n:['프릳츠 도화점','Fritz Coffee Company Dohwa'],a:['마포구 새창로2길 17','17 Saechang-ro 2-gil, Mapo-gu'],st:['공덕역·마포역','Gongdeok / Mapo stn.'],p:[37.5411,126.9497],r:[3.9,223,'뽈레',PO+'1RuJyw/'],pt:2,
+rv:['산미 있는 커피와 라떼, 크루아상 평이 좋아요. 사람이 많고 조금 시끄러운 편이에요.','Good word on its bright coffee, lattes and croissants. Busy and a little loud.'],m:[
+m('커피·라떼','Coffee and lattes',0,'0102031215','coffee drink','dairy','milk','직접 볶은 원두로 내린 커피','Coffee from beans they roast themselves'),
+m('크루아상','Croissants',0,'0210150300','bread dessert','dairy','wheat milk egg fat carb','버터 향이 진한 겹겹의 빵','Flaky, buttery pastries')]}
+];
+const HYG={0:['위생: 확인된 공식 자료가 없어요','Hygiene: no official record confirmed'],1:['위생: 2023~2025년 이물 혼입 등으로 3년 연속 적발됐다는 보도가 있어요','Hygiene: reported violations (such as foreign matter) three years running, 2023–2025'],2:['위생: 2023~2025년 식품위생법 위반 적발 명단에 있다는 보도가 있어요. 내용은 확인되지 않았어요','Hygiene: reported on a 2023–2025 list of food-hygiene violations. Details not confirmed']};
+
+/* ───── 숙소 위치 사전 ───── */
+const S=(k,e,a,b,x='')=>({n:[k,e],p:[a,b],k:(k+' '+e+' '+x).toLowerCase()});
+const STAYS=[S('명동','Myeongdong',37.5609,126.9863,'明洞 myungdong'),S('서울역','Seoul Station',37.5547,126.9707,'ソウル駅 首尔站'),S('시청','City Hall',37.5645,126.977),S('광화문','Gwanghwamun',37.5716,126.9768,'光化門'),S('인사동','Insadong',37.5744,126.9850,'仁寺洞'),S('북촌','Bukchon',37.5815,126.985,'안국 anguk 北村'),S('종로','Jongno',37.5704,126.9921,'鐘路 jongro'),S('을지로','Euljiro',37.5663,126.9925),S('동대문','Dongdaemun',37.5665,127.009,'東大門 ddp'),S('충무로','Chungmuro',37.5612,126.9942),S('남대문','Namdaemun',37.5592,126.9776,'회현 hoehyeon'),S('이태원','Itaewon',37.5345,126.9945,'梨泰院'),S('한남동','Hannam',37.5345,127.006),S('용산','Yongsan',37.5299,126.9648),S('홍대','Hongdae',37.5572,126.9246,'弘大 hongik 홍익'),S('연남동','Yeonnam',37.5627,126.9252),S('합정','Hapjeong',37.5495,126.9138),S('신촌','Sinchon',37.5552,126.9369),S('이대','Ewha',37.5567,126.946),S('마포역','Mapo Station',37.5396,126.9459),S('공덕','Gongdeok',37.5443,126.9514),S('여의도','Yeouido',37.5216,126.9243),S('영등포역','Yeongdeungpo Station',37.5157,126.9074),S('신도림','Sindorim',37.5088,126.8912),S('강남역','Gangnam Station',37.4979,127.0276,'江南'),S('역삼','Yeoksam',37.5006,127.0364),S('선릉','Seolleung',37.5045,127.049),S('삼성역 코엑스','Samseong COEX',37.5088,127.0631),S('압구정','Apgujeong',37.5271,127.0286),S('신사 가로수길','Sinsa Garosu-gil',37.5163,127.0203),S('청담','Cheongdam',37.5197,127.0533),S('고속터미널','Express Bus Terminal',37.5049,127.0049,'반포 banpo'),S('잠실','Jamsil',37.5133,127.1,'蚕室 lotte world 롯데월드'),S('성수','Seongsu',37.5446,127.056,'聖水'),S('건대입구','Konkuk Univ',37.5404,127.0692),S('왕십리','Wangsimni',37.5613,127.0375),S('혜화 대학로','Hyehwa Daehangno',37.5822,127.0019),S('김포공항','Gimpo Airport',37.5624,126.8013,'金浦'),S('마곡','Magok',37.5601,126.8255),S('서울대입구','Seoul Nat Univ',37.4812,126.9527),S('사당','Sadang',37.4766,126.9816)];
+const GU=[['종로구','Jongno-gu',37.5735,126.979],['중구','Jung-gu',37.5638,126.9976],['용산구','Yongsan-gu',37.5324,126.99],['성동구','Seongdong-gu',37.5634,127.0369],['광진구','Gwangjin-gu',37.5385,127.0823],['동대문구','Dongdaemun-gu',37.5744,127.0396],['중랑구','Jungnang-gu',37.6063,127.0925],['성북구','Seongbuk-gu',37.5894,127.0167],['강북구','Gangbuk-gu',37.6397,127.0255],['도봉구','Dobong-gu',37.6688,127.0471],['노원구','Nowon-gu',37.6543,127.0565],['은평구','Eunpyeong-gu',37.6027,126.9291],['서대문구','Seodaemun-gu',37.5791,126.9368],['마포구','Mapo-gu',37.5663,126.9019],['양천구','Yangcheon-gu',37.517,126.8666],['강서구','Gangseo-gu',37.5509,126.8495],['구로구','Guro-gu',37.4954,126.8874],['금천구','Geumcheon-gu',37.4569,126.8955],['영등포구','Yeongdeungpo-gu',37.5264,126.8963],['동작구','Dongjak-gu',37.5124,126.9393],['관악구','Gwanak-gu',37.4784,126.9516],['서초구','Seocho-gu',37.4837,127.0324],['강남구','Gangnam-gu',37.5172,127.0473],['송파구','Songpa-gu',37.5145,127.1059],['강동구','Gangdong-gu',37.5301,127.1238]].map(g=>S(...g));
+
+/* ───── 상태: 예시로 채워 시작 ───── */
+const st={food:new Set(['ramen']),taste:new Set([4]),noTaste:new Set(),avoid:new Set(),noFood:new Set(),health:new Set(),crit:new Set(['hy','di']),nat:'',stay:{n:STAYS[0].n,p:STAYS[0].p},stayTxt:'',tab:'all',sel:'',menuLike:new Set(),menuNo:new Set(),all:false};
+st.stayTxt=T(STAYS[0].n);
+let example=true,msg={},pick=false,order=[];
+
+/* ───── 계산 ───── */
+const FO=Object.fromEntries(FOODS.map(f=>[f[0],{id:f[0],n:f[1],c:f[2],v:[...f[3]].map(Number),f:f[4].split(' ')}]));
+function sim(a,b){let d=0;a.v.forEach((x,i)=>d+=(x-b.v[i])**2);const t=Math.exp(-d/45),o=a.f.filter(x=>b.f.includes(x)).length/a.f.length;return .5*t+.5*o}
+const allMenus=V.flatMap(v=>v.m.map((x,i)=>Object.assign(x,{id:v.id+i})));
+const byId=Object.fromEntries(allMenus.map(x=>[x.id,x]));
+function badOf(x){const r=[];
+ st.noTaste.forEach(i=>{if(i===0?x.v[0]>=2:x.v[i]>=4)r.push(T(TASTE[i]))});
+ st.avoid.forEach(k=>{if(x.i.includes(k))r.push(T(AVOID[k]))});
+ st.noFood.forEach(k=>{if(sim(FO[k],x)>=.62)r.push(L?'similar to '+T(FO[k].n):T(FO[k].n)+' 유사')});
+ if(st.menuNo.has(x.id))r.push(T(x.n));return r}
+function healthOf(x){const r=[];st.health.forEach(k=>{const h=HEALTH[k][1].filter(t=>x.h.includes(t));if(h.length)r.push(T(HEALTH[k][0])+': '+h.map(t=>T(HT[t])).join(', '))});return r}
+function tasteOf(x){const parts=[];let near=null;
+ const F=[...st.food].map(k=>FO[k]).concat([...st.menuLike].map(k=>byId[k]));
+ if(F.length){let b=0;F.forEach(f=>{const s=f===x?1:sim(f,x);if(s>b){b=s;near=f}});parts.push([b,.65])}
+ if(st.taste.size)parts.push([[...st.taste].reduce((a,i)=>a+Math.min(1,x.v[i]/4),0)/st.taste.size,.35]);
+ if(!parts.length)return null;
+ return{s:parts.reduce((a,p)=>a+p[0]*p[1],0)/parts.reduce((a,p)=>a+p[1],0),near}}
+function km(a,b){const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371}
+function evalV(v){
+ const ms=v.m.map(x=>({x,bad:badOf(x),hl:healthOf(x),t:tasteOf(x)}));
+ const pool=ms.filter(a=>!a.bad.length),use=(pool.length?pool:ms).slice().sort((a,b)=>(b.t?.s||0)-(a.t?.s||0))[0];
+ const taste=use.t?use.t.s*(pool.length?1:.5):null,d=st.stay?km(st.stay.p,v.p):null,c=[];
+ if(st.crit.has('hy'))c.push(['hy',v.hy?15:50,v.hy?['위반 보도 있음','violations reported']:['확인 자료 없음 (중간값)','no record (neutral score)']]);
+ if(st.crit.has('di')&&d!=null)c.push(['di',Math.max(0,Math.min(100,Math.round(100-(d-.5)*10.5))),['직선 '+d.toFixed(1)+'km',d.toFixed(1)+' km straight line']]);
+ if(st.crit.has('pr'))c.push(['pr',[0,100,75,45,20][v.pt],[['','1만 원대 초반 이하','1만 원대','2~3만 원대','4만 원 이상'][v.pt]+' (1인 추정)','est. '+['','under ₩13,000','₩13,000–20,000','₩20,000–40,000','₩40,000+'][v.pt]+' per person']]);
+ if(st.crit.has('ra'))c.push(['ra',v.r?Math.max(0,Math.min(100,Math.round((v.r[0]-3)/1.5*100))):50,v.r?[v.r[0]+'점',v.r[0]+' / 5']:['자료 없음 (중간값)','no data (neutral score)']]);
+ const fit=c.length?Math.round(c.reduce((a,x)=>a+x[1],0)/c.length):null;
+ return{v,ms,use,taste,d,c,fit,rel:taste==null||taste>=.65}}
+function rank(){return V.map(evalV).sort((a,b)=>(b.rel-a.rel)||((b.fit??0)-(a.fit??0))||((b.taste??0)-(a.taste??0)))}
+
+/* ───── 교통 추정: 서울시 요금 기준 ───── */
+function trips(d){const r=d*1.3,o=[];
+ const w=Math.max(1,Math.round(r/4.3*60)),bus=Math.round(9+r/15*60),sub=Math.round(13+r/30*60),tx=Math.round(4+r/18*60);
+ const sf=1550+Math.max(0,Math.ceil((r-10)/5))*100,bf=1500+Math.max(0,Math.ceil((r-10)/5))*100;
+ const tf=Math.round((4800+Math.max(0,r-1.6)/.131*100)/100)*100;
+ o.push({k:['도보','Walk'],t:w,c:T(['무료','free'])});
+ o.push({k:['버스','Bus'],t:bus,c:won(bf)});
+ o.push({k:['지하철','Subway'],t:sub,c:won(sf)});
+ o.push({k:['택시','Taxi'],t:tx,c:won(tf)+'~'+won(Math.round(tf*1.25/100)*100)});
+ const b=w<=20?0:(bus<=sub?1:2);o[b].best=1;return o}
+
+/* ───── 입력 폼 ───── */
+const chip=(g,k,on,txt)=>`<button type="button" data-g="${g}" data-k="${k}" aria-pressed="${on}">${esc(txt)}</button>`;
+function foodOrder(){const pr=st.nat?[st.nat,...(NEAR[st.nat]||[])]:[];return FOODS.map(f=>f[0]).sort((a,b)=>{const i=x=>st.food.has(x)?-1:pr.includes(FO[x].c)?pr.indexOf(FO[x].c):9;return i(a)-i(b)})}
+function drawForm(){
+ const fo=foodOrder(),shown=st.all?fo:fo.slice(0,Math.max(14,st.food.size+6));
+ const inp=(id,ph)=>`<div class="add"><input id="${id}" aria-label="${esc(ph)}" placeholder="${esc(ph)}"><button type="button" class="btn" data-add="${id}">${T(['추가','Add'])}</button></div><p class="msg" role="status">${esc(msg[id]||'')}</p>`;
+ $('form').innerHTML=(example?`<p class="hint">${T(['예시로 채워 두었어요. 내 취향으로 바꿔 보세요.','Filled in as an example. Change it to match you.'])} <button type="button" class="more" id="clear">${T(['모두 지우기','Clear all'])}</button></p>`:`<button type="button" class="more" id="clear">${T(['모두 지우기','Clear all'])}</button>`)+
+ `<fieldset><legend>${T(['국적','Nationality'])}</legend><select id="nat"><option value="">${T(['선택하지 않음','Not selected'])}</option>${Object.entries(NAT).map(([k,n])=>`<option value="${k}"${st.nat===k?' selected':''}>${T(n)}</option>`).join('')}</select><p class="hint">${T(['고르면 그 나라에서 익숙한 음식을 아래 목록 앞에 보여 줘요. 추천 점수에는 영향이 없어요.','Puts dishes familiar in your country first in the list below. It does not affect scores.'])}</p></fieldset>
+ <fieldset><legend>${T(['숙소 위치','Where are you staying?'])}</legend><div class="add"><input id="stay" list="stays" value="${esc(st.stayTxt)}" placeholder="${T(['예: 명동, 홍대, 강남구','e.g. Myeongdong, Hongdae'])}" aria-label="${T(['숙소 위치','Stay location'])}"><button type="button" class="btn" id="setstay">${T(['적용','Set'])}</button></div><datalist id="stays">${STAYS.map(s=>`<option value="${esc(T(s.n))}">`).join('')}</datalist><button type="button" class="more" id="pick">${T(['지도에서 직접 찍기','Pick on the map instead'])}</button><p class="msg" role="status">${esc(msg.stay||'')}</p></fieldset>
+ <fieldset><legend>${T(['좋아하는 음식','Food I like'])}</legend><div class="chips">${shown.map(k=>chip('food',k,st.food.has(k),T(FO[k].n))).join('')}${[...st.menuLike].map(k=>chip('menuLike',k,true,T(byId[k].n))).join('')}</div>${st.all?'':`<button type="button" class="more" id="all">${T(['음식 더 보기','Show more food'])}</button>`}${inp('likeIn',T(['직접 입력 (예: 만두)','Type a dish (e.g. bulgogi)']))}</fieldset>
+ <fieldset><legend>${T(['선호하는 맛','Flavors I like'])}</legend><div class="chips">${TASTE.map((t,i)=>chip('taste',i,st.taste.has(i),T(t))).join('')}</div></fieldset>
+ <fieldset class="no"><legend>${T(['비선호하는 맛','Flavors I avoid'])}</legend><div class="chips">${TASTE.map((t,i)=>chip('noTaste',i,st.noTaste.has(i),T(t))).join('')}</div></fieldset>
+ <fieldset class="no"><legend>${T(['비선호하는 음식·재료','Food I avoid'])}</legend><p class="hint">${T(['음식점을 숨기지 않고 해당 메뉴에 표시해요.','Restaurants stay listed. The dishes get marked.'])}</p><div class="chips">${Object.entries(AVOID).map(([k,n])=>chip('avoid',k,st.avoid.has(k),T(n))).join('')}${[...st.noFood].map(k=>chip('noFood',k,true,T(FO[k].n))).join('')}${[...st.menuNo].map(k=>chip('menuNo',k,true,T(byId[k].n))).join('')}</div>${inp('noIn',T(['직접 입력 (예: 회)','Type a dish or ingredient']))}</fieldset>
+ <fieldset><legend>${T(['음식점을 고를 때 신경 쓰는 것','What matters when choosing'])}</legend><p class="hint">${T(['많이 맞을수록 위에 나와요.','Better matches appear first.'])}</p><div class="chips">${Object.entries(CRIT).map(([k,n])=>chip('crit',k,st.crit.has(k),T(n))).join('')}</div></fieldset>
+ <fieldset class="no"><legend>${T(['앓고 있는 병·알레르기','Health conditions and allergies'])}</legend><p class="hint">${T(['이 정보는 저장하거나 보내지 않아요. 창을 닫으면 사라져요.','Never saved or sent. It is gone when you close this page.'])}</p><div class="chips">${Object.entries(HEALTH).map(([k,h])=>chip('health',k,st.health.has(k),T(h[0]))).join('')}</div></fieldset>
+ <button type="button" id="jump">${T(['지도와 결과 보기','See map and results'])}</button>`}
+function find(q){q=q.trim().toLowerCase();if(!q)return null;
+ const hit=n=>n.some(s=>{s=s.toLowerCase();return s===q||(q.length>=2&&s.includes(q))||(s.length>=2&&q.includes(s))});
+ const parts=n=>n.flatMap(s=>s.split(/[·\/()]/).map(x=>x.trim()).filter(Boolean));
+ return{a:Object.keys(AVOID).find(k=>hit(parts(AVOID[k]))),m:allMenus.find(x=>hit(parts(x.n)))?.id,f:FOODS.map(f=>f[0]).find(k=>hit(parts(FO[k].n)))}}
+function addText(id){const q=$(id).value,r=find(q);if(!r)return;let n;
+ if(q.trim()==='회'&&id==='noIn'){st.avoid.add('raw');n=AVOID.raw}
+ else if(id==='likeIn'){if(r.f){st.food.add(r.f);n=FO[r.f].n}else if(r.m){st.menuLike.add(r.m);n=byId[r.m].n}}
+ else{if(r.a){st.avoid.add(r.a);n=AVOID[r.a]}else if(r.m){st.menuNo.add(r.m);n=byId[r.m].n}else if(r.f){st.noFood.add(r.f);n=FO[r.f].n}}
+ msg[id]=n?T([`'${q}' → '${T(n)}'(으)로 추가했어요.`,`Added "${q}" as "${T(n)}".`]):T([`'${q}'은(는) 목록에 없어요. 비슷한 음식이나 맛을 골라 주세요.`,`"${q}" is not in the list. Try a similar dish or pick a flavor.`]);
+ example=false;drawForm();draw();$(id).focus({preventScroll:true})}
+function setStay(){const q=$('stay').value.trim();st.stayTxt=q;example=false;const l=q.toLowerCase();
+ if(!q){st.stay=null;msg.stay=T(['숙소를 지웠어요. 거리와 교통은 표시하지 않아요.','Stay cleared. Distance and transport are hidden.']);return done()}
+ const c=q.match(/^\s*(3[67]\.\d+)\s*[, ]\s*(12[67]\.\d+)\s*$/);
+ let s=c&&+c[1]>37.41&&+c[1]<37.71&&+c[2]>126.75&&+c[2]<127.2?{n:['입력한 좌표','Your coordinates'],p:[+c[1],+c[2]]}:null,gu=0;
+ const words=x=>x.k.split(' ').filter(w=>w.length>1);
+ if(!s)s=STAYS.find(x=>x.n.some(n=>n.toLowerCase()===l));
+ if(!s){s=GU.find(x=>l.includes(x.n[1].toLowerCase()))||GU.slice().sort((a,b)=>b.n[0].length-a.n[0].length).find(x=>q.includes(x.n[0]));gu=s?1:0}
+ const fine=STAYS.find(x=>words(x).some(w=>w.length>(/[a-z]/.test(w)?4:1)&&!['station','univ'].includes(w)&&l.includes(w)&&!(gu&&(w+'구'===s.n[0]||w+'-gu'===s.n[1].toLowerCase()))));
+ if(fine&&!c){s=fine;gu=0}
+ if(s){st.stay={n:s.n,p:s.p};msg.stay=gu?T([T(s.n)+' 중심을 기준으로 계산해요. 정확히 하려면 지도에서 찍어 주세요.','Using the center of '+T(s.n)+'. For better accuracy, pick your stay on the map.']):T([T(s.n)+' 기준으로 계산해요.','Measuring from '+T(s.n)+'.'])}
+ else msg.stay=T(['위치를 찾지 못했어요. 이전 숙소 위치를 그대로 쓰고 있어요. 동네나 역 이름을 넣거나 지도에서 찍어 주세요.','Location not found, so nothing changed. Try a neighborhood or station, or pick on the map.']);
+ done();function done(){drawForm();fit();draw()}}
+
+/* ───── 지도 (직접 그림, 외부 이미지 없음) ───── */
+const RIV=[[37.598,126.79],[37.598,126.81],[37.5705,126.862],[37.552,126.891],[37.5435,126.903],[37.5375,126.925],[37.5335,126.936],[37.526,126.943],[37.5175,126.959],[37.5105,126.981],[37.515,126.996],[37.5265,127.013],[37.5365,127.021],[37.537,127.035],[37.531,127.057],[37.527,127.064],[37.5235,127.092],[37.533,127.103],[37.543,127.112],[37.563,127.127],[37.577,127.16],[37.58,127.2]];
+const L2=[[37.5645,126.977],[37.566,126.9826],[37.5663,126.9925],[37.5667,126.998],[37.5655,127.009],[37.5657,127.0195],[37.5645,127.029],[37.5613,127.0375],[37.5557,127.0437],[37.5472,127.0474],[37.5446,127.056],[37.5404,127.0692],[37.537,127.0859],[37.5351,127.0947],[37.5207,127.1038],[37.5133,127.1],[37.511,127.0737],[37.5088,127.0631],[37.5045,127.049],[37.5006,127.0364],[37.4979,127.0276],[37.4934,127.0145],[37.4766,126.9816],[37.4812,126.9527],[37.4842,126.9297],[37.4853,126.9015],[37.5088,126.8912],[37.5249,126.896],[37.5347,126.9026],[37.5495,126.9138],[37.5572,126.9246],[37.5552,126.9369],[37.5567,126.946],[37.5574,126.956],[37.5599,126.9638],[37.5645,126.977]];
+const HILL=[[37.5512,126.9882,900,['남산','Namsan']],[37.65,126.985,4200,['북한산','Bukhansan']],[37.4435,126.9637,3000,['관악산','Gwanaksan']],[37.585,126.958,800,['인왕산','Inwangsan']]];
+const AREA=[[37.5609,126.9825,['명동','Myeongdong']],[37.5796,126.977,['경복궁','Gyeongbokgung']],[37.5572,126.9246,['홍대','Hongdae']],[37.5345,126.9945,['이태원','Itaewon']],[37.4979,127.0276,['강남','Gangnam']],[37.5133,127.1,['잠실','Jamsil']],[37.5446,127.056,['성수','Seongsu']],[37.5216,126.9243,['여의도','Yeouido']],[37.5735,127.0095,['동대문','Dongdaemun']]];
+const CX=Math.cos(37.55*Math.PI/180)*111.32,CY=110.95,view={x:0,y:0,k:40};
+const xy=p=>[(p[1]-126.98)*CX,(37.55-p[0])*CY];
+let W=600,H=400;
+const scr=p=>{const[a,b]=xy(p);return[(a-view.x)*view.k+W/2,(b-view.y)*view.k+H/2]};
+const inv=(x,y)=>[37.55-((y-H/2)/view.k+view.y)/CY,126.98+((x-W/2)/view.k+view.x)/CX];
+function visible(){return order.filter(e=>st.tab==='all'||e.v.c===st.tab)}
+function fit(){const P=(order.length?visible():V.map(v=>({v}))).map(e=>xy(e.v.p));if(st.stay)P.push(xy(st.stay.p));
+ const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);
+ view.y=(c+d)/2;view.k=Math.max(12,Math.min(160,(W-130)/Math.max(b-a,1),(H-90)/Math.max(d-c,1)));view.x=(a+b)/2+26/view.k}
+const path=a=>a.map((p,i)=>(i?'L':'M')+scr(p).map(n=>n.toFixed(1))).join('');
+function drawMap(){const s=$('map');W=s.clientWidth||600;H=s.clientHeight||400;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('aria-label',T(['서울 맛집 지도','Map of Seoul restaurants']));
+ let h='';HILL.forEach(q=>{const[x,y]=scr(q);h+=`<ellipse cx="${x}" cy="${y}" rx="${q[2]/1000*view.k}" ry="${q[2]/1250*view.k}" fill="var(--hill)"/>`});
+ h+=`<path d="${path(RIV)}" fill="none" stroke="var(--river)" stroke-width="${.95*view.k}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(L2)}" fill="none" stroke="#2f9e4f" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round"/>`;
+ const lab=(x,y,t,o)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" fill="var(--ink)" fill-opacity="${o}" stroke="var(--land)" stroke-width="3" paint-order="stroke">${esc(t)}</text>`;
+ HILL.forEach(q=>{const[x,y]=scr(q);h+=lab(x,y,T(q[3]),.65)});AREA.forEach(q=>{const[x,y]=scr(q);h+=lab(x,y,T(q[2]),.75)});
+ {const[x,y]=scr([37.531,126.99]);h+=lab(...scr([37.5118,126.972]),T(['한강','Han River']),.7)}
+ const M=visible().map((e,i)=>{const p=scr(e.v.p);return{e,o:p,x:p[0],y:p[1]}});
+ const home=st.stay?scr(st.stay.p):null;
+ for(let q=0;q<60;q++)for(let i=0;i<M.length;i++){for(let j=i+1;j<M.length;j++){let dx=M[j].x-M[i].x,dy=M[j].y-M[i].y,d=Math.hypot(dx,dy)||.1;if(d<32){if(d<=.1){dx=1;dy=j%2?1:-1}const u=(32-d)/2/d;M[i].x-=dx*u;M[i].y-=dy*u;M[j].x+=dx*u;M[j].y+=dy*u}}
+  if(home){const dx=M[i].x-home[0],dy=M[i].y-home[1],d=Math.hypot(dx,dy)||.1;if(d<34){M[i].x=home[0]+(dx||1)/d*34;M[i].y=home[1]+dy/d*34}}}
+ M.forEach(a=>{h+=`<line x1="${a.o[0]}" y1="${a.o[1]}" x2="${a.x}" y2="${a.y}" stroke="var(--ink)" stroke-opacity=".5"/><circle cx="${a.o[0]}" cy="${a.o[1]}" r="2.5" fill="var(--ink)"/>`});
+ M.slice().reverse().forEach(a=>{const f=a.e.v.c==='f',on=st.sel===a.e.v.id,r=on?18:14,o=a.e.rel?1:.55;
+ h+=`<g class="mk" data-id="${a.e.v.id}" tabindex="0" role="button" aria-label="${esc(a.e.no+' '+T(a.e.v.n))}"><circle cx="${a.x}" cy="${a.y}" r="22" fill="transparent"/>`+(f?`<rect x="${a.x-r}" y="${a.y-r}" width="${2*r}" height="${2*r}" rx="6" fill="var(--cafe)" stroke="#fff" stroke-width="2" opacity="${o}"/>`:`<circle cx="${a.x}" cy="${a.y}" r="${r}" fill="var(--red)" stroke="#fff" stroke-width="2" opacity="${o}"/>`)+`<text x="${a.x}" y="${a.y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${a.e.no}</text></g>`});
+ if(home)h+=`<g><path d="M${home[0]} ${home[1]-15}l15 15-15 15-15-15z" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${home[0]}" y="${home[1]+5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--bg)">${T(['숙','H'])}</text></g>`;
+ s.innerHTML=h;s.classList.toggle('pick',pick);$('banner').hidden=!pick;$('banner').textContent=T(['지도에서 숙소 위치를 눌러 주세요','Tap your stay on the map'])}
+
+/* ───── 결과 ───── */
+function why(e){const u=e.use;if(!u.t)return'';const nm=T(u.x.n),nr=u.t.near;
+ if(!nr||nr===u.x)return T([`추천 메뉴: ${nm}`,`Try: ${nm}`]);
+ const sh=nr.f.filter(f=>u.x.f.includes(f)).map(f=>T(FORM[f])),ta=TASTE.map((t,i)=>nr.v[i]>=3&&u.x.v[i]>=3?T(t):0).filter(Boolean),all=sh.concat(ta).slice(0,4);
+ if(!all.length)return T([`추천 메뉴: ${nm}`,`Try: ${nm}`]);
+ return T([`추천 메뉴: ${nm}. ${T(nr.n)}와(과) 통하는 점: ${all.join(', ')}`,`Try: ${nm}. In common with ${T(nr.n)}: ${all.join(', ')}`])}
+function card(e){const v=e.v,q=encodeURIComponent(v.n[0]),bad=e.ms.filter(a=>a.bad.length).length,hl=e.ms.filter(a=>a.hl.length).length;
+ const g=e.d!=null?trips(e.d):null;
+ return `<article id="v-${v.id}" class="${v.c}${st.sel===v.id?' on':''}"><div class="top"><span class="num">${e.no}</span><div><span class="cat">${v.c==='r'?T(['일반음식점','Restaurant']):T(['카페·디저트','Cafe / dessert'])}</span><h3>${esc(T(v.n))}<small>${esc(v.n[1-L])}</small></h3></div>${e.taste!=null?`<div class="pct"><b>${Math.round(e.taste*100)}%</b>${T(['맛 유사도','taste match'])}</div>`:''}</div>
+ <p class="why">${esc(why(e))}</p>
+ ${bad||hl?`<p>${bad?`<span class="tag">${T([`비선호 메뉴 ${bad}개`,`${bad} dish${bad>1?'es':''} you avoid`])}</span>`:''}${hl?`<span class="hl">${T([`건강 주의 메뉴 ${hl}개`,`${hl} health caution${hl>1?'s':''}`])}</span>`:''}</p>`:''}
+ ${e.c.length?`<div class="crit"><b>${T(['조건 일치','Fit'])}</b><b>${e.fit}%</b><span></span>${e.c.map(c=>`<span>${T(CRIT[c[0]])}</span><span class="bar"><i style="width:${c[1]}%"></i></span><span>${esc(T(c[2]))}</span>`).join('')}</div>`:''}
+ <p>${T(['위치','Address'])}: ${esc(T(v.a))} (${esc(T(v.st))})<br>${T(['평점','Rating'])}: ${v.r?`<b>${v.r[0].toFixed(1)}</b> / 5, <a href="${v.r[3]}" target="_blank" rel="noopener">${v.r[2]==='식신'?T(['식신','Siksin']):T(['뽈레','Polle'])}</a>${v.r[1]?T([` 리뷰·평가 ${v.r[1]}개`,` (${v.r[1]} reviews/ratings)`]):''}`:T(['확인된 자료 없음. 아래 링크에서 확인하세요','none confirmed. Check the links below'])}<br>${T(HYG[v.hy||0])}</p>
+ <p>${T(['리뷰 요약','Reviews in short'])}: ${esc(T(v.rv))}</p>
+ ${g?`<p class="why">${T([`숙소(${T(st.stay.n)})에서 직선 ${e.d.toFixed(1)}km`,`${e.d.toFixed(1)} km straight line from your stay (${T(st.stay.n)})`])}</p><div class="go">${g.map(o=>`<div class="${o.best?'best':''}">${o.best?`<em>${T(['추천','Best pick'])}</em>`:''}${T(o.k)}<b>${T([`약 ${o.t}분`,`~${o.t} min`])}</b>${o.c}</div>`).join('')}</div>`:''}
+ <details data-d="${v.id}"${open.has(v.id)?' open':''}><summary>${T(['메뉴와 맵기 보기','Dishes and spice levels'])} (${v.m.length})</summary><ul class="menu">${e.ms.map(a=>`<li class="${a.bad.length?'bad':''}"><div class="n"><span>${esc(T(a.x.n))}${L?` <span lang="ko">${esc(a.x.n[0])}</span>`:''}</span><span>${a.x.p?won(a.x.p):T(['가격 매장 확인','ask for price'])}</span></div>${a.bad.length?`<span class="tag">${T(['비선호','You avoid'])}: ${esc(a.bad.join(', '))}</span>`:''}${a.hl.map(h=>`<span class="hl">${esc(h)}</span>`).join('')}<div class="d">${esc(T(a.x.d))}</div><div class="s">${T(['맵기','Spice'])}: ${spice(a.x.v[0])} (${T(['추정','estimate'])})${a.t?` · ${T(['맛 유사도','taste match'])} ${Math.round(a.t.s*100)}%`:''}</div></li>`).join('')}</ul></details>
+ <div class="links"><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">${T(['네이버 지도 리뷰','Naver Map reviews'])}</a><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.n[0]+' 서울 '+v.a[0].replace(/\(.*/,''))}" target="_blank" rel="noopener">${T(['구글 지도 리뷰','Google reviews'])}</a>${st.stay?`<a href="https://www.google.com/maps/dir/?api=1&origin=${st.stay.p.join(',')}&destination=${encodeURIComponent(v.n[0]+' '+v.a[0].replace(/\(.*/,''))}&travelmode=transit" target="_blank" rel="noopener">${T(['실제 대중교통 경로','Live transit route'])}</a>`:''}<button type="button" class="more" data-show="${v.id}">${T(['지도에서 보기','Show on map'])}</button></div></article>`}
+const spice=n=>T([['맵지 않음','거의 안 매움','조금 매움','매움','많이 매움','아주 매움'],['not spicy','barely spicy','mild','spicy','very spicy','extremely spicy']])[n];
+const open=new Set(['first']);
+function draw(){order=rank();['r','f'].forEach(c=>order.filter(e=>e.v.c===c).forEach((e,i)=>e.no=i+1));
+ if(open.delete('first'))open.add(order.find(e=>e.v.c==='r').v.id);
+ const cnt=c=>V.filter(v=>v.c===c).length;
+ $('tabs').innerHTML=[['all',['모두 보기','All'],V.length],['r',['일반음식점','Restaurants'],cnt('r')],['f',['카페·디저트','Cafes'],cnt('f')]].map(t=>`<button type="button" data-tab="${t[0]}" aria-pressed="${st.tab===t[0]}">${T(t[1])} ${t[2]}</button>`).join('');
+ $('order').textContent=st.crit.size?T(['맛이 비슷한 곳 가운데 조건 일치도가 높은 순서예요.','Places that match your taste, ordered by how well they fit what matters to you.']):T(['맛 유사도가 높은 순서예요.','Ordered by taste match.']);
+ $('list').innerHTML=['r','f'].filter(c=>st.tab==='all'||st.tab===c).map(c=>{const E=order.filter(e=>e.v.c===c),a=E.filter(e=>e.rel),b=E.filter(e=>!e.rel);
+ return`<section class="${c}"><h2 class="${c}">${c==='r'?T(['일반음식점','Restaurants']):T(['카페·디저트','Cafes and desserts'])}</h2>${a.length?a.map(card).join(''):`<p>${T(['고른 맛과 아주 비슷한 곳은 없어요. 아래는 그래도 가까운 순서예요.','No close taste match here. The nearest options are below.'])}</p>`}${b.length?`<p class="low">${T(['고른 맛과는 거리가 있는 곳','Further from your taste'])}</p>${b.map(card).join('')}`:''}</section>`}).join('');
+ drawMap()}
+function select(id,scroll){st.sel=id;document.querySelectorAll('article.on').forEach(a=>a.classList.remove('on'));const a=$('v-'+id);if(a){a.classList.add('on');if(scroll)a.scrollIntoView({block:'start',behavior:'smooth'})}drawMap()}
+function statics(){document.documentElement.lang=L?'en':'ko';$('lang').textContent=L?'한국어':'English';
+ $('intro').textContent=T(['좋아하는 음식을 고르면 비슷한 맛의 서울 음식점과 카페를 찾아드려요.','Pick food you already love. We find places in Seoul that taste similar.']);
+ $('zin').ariaLabel=T(['확대','Zoom in']);$('zout').ariaLabel=T(['축소','Zoom out']);$('zfit').ariaLabel=T(['전체 보기','Fit all']);
+ $('key').innerHTML=`<span><i></i>${T(['일반음식점','Restaurant'])}</span><span><i class="f"></i>${T(['카페·디저트','Cafe / dessert'])}</span><span><i class="h"></i>${T(['숙소','Your stay'])}</span><span>${T(['초록 선: 지하철 2호선, 흐린 표시: 맛이 다른 곳','Green line: subway line 2. Faded: further from your taste'])}</span>`;
+ $('note').innerHTML=`<b>${T(['꼭 읽어 주세요','Please read'])}</b><ul>${T([[
+ '음식점 정보는 2026년 12월 22일에 공개 자료를 보고 정리했어요. 자동으로 바뀌지 않으니 영업시간, 가격, 폐업 여부는 지도 링크에서 확인하세요.',
+ '주소를 이번에 다시 확인하지 못한 곳: '+V.filter(v=>v.ck).map(v=>v.n[0]).join(', ')+'. 지도 위치는 모두 대략적인 위치예요.',
+ '맵기, 맛, 재료, 1인 가격대는 매장에서 받은 정보가 아니라 요리의 일반적인 특징으로 추정했어요.',
+ '건강 표시는 일반적인 참고 정보이고 의학적 조언이 아니에요. 표시가 없어도 안전하다는 뜻이 아니니, 알레르기나 질환이 있으면 매장과 의사에게 꼭 확인하세요.',
+ '교통 시간과 요금은 직선거리로 계산한 추정치예요. 요금 기준(성인, 교통카드): 지하철 1,550원, 버스 1,500원, 중형택시 4,800원. 밤 10시~새벽 4시 택시는 할증이 붙어요.',
+ '위생 내용은 식약처 자료를 인용한 2026년 8월 5일 <a href="https://www.wikitree.co.kr/articles/1150533" target="_blank" rel="noopener">언론 보도</a>를 따랐어요. 다른 곳은 자료가 없을 뿐, 문제가 없다는 뜻은 아니에요.'],[
+ 'Compiled from public sources on 22 December 2026. It does not update itself, so check hours, prices and closures through the map links.',
+ 'Addresses not re-checked this time: '+V.filter(v=>v.ck).map(v=>v.n[1]).join(', ')+'. All map positions are approximate.',
+ 'Spice, flavor, ingredients and price per person are estimates based on how each dish is usually made, not information from the restaurant.',
+ 'Health marks are general information, not medical advice. No mark does not mean safe. With an allergy or condition, always ask the restaurant and your doctor.',
+ 'Travel times and fares are estimates from straight-line distance. Adult card fares used: subway ₩1,550, bus ₩1,500, standard taxi from ₩4,800. Taxis cost more from 10 pm to 4 am.',
+ 'Hygiene notes follow a 5 August 2026 <a href="https://www.wikitree.co.kr/articles/1150533" target="_blank" rel="noopener">news report</a> citing Korea’s food safety ministry. For other places we simply have no record, which does not mean no problems.']]).map(x=>`<li>${x}</li>`).join('')}</ul>`}
+
+/* ───── 이벤트 ───── */
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){const g=b.dataset.g,k=/aste$/.test(g)?+b.dataset.k:b.dataset.k,S=st[g];S.has(k)?S.delete(k):S.add(k);
+  if(g==='taste')st.noTaste.delete(k);if(g==='noTaste')st.taste.delete(k);
+  example=false;const key=b.dataset.k;drawForm();draw();document.querySelector(`[data-g="${g}"][data-k="${key}"]`)?.focus({preventScroll:true})}
+ else if(b.dataset.add)addText(b.dataset.add);
+ else if(b.id==='all'){st.all=true;drawForm()}
+ else if(b.id==='setstay')setStay();
+ else if(b.id==='pick'){pick=true;drawMap();$('mapbox').scrollIntoView({block:'center',behavior:'smooth'})}
+ else if(b.id==='jump')$('mapbox').scrollIntoView({block:'start',behavior:'smooth'});
+ else if(b.id==='clear'){['food','taste','noTaste','avoid','noFood','health','crit','menuLike','menuNo'].forEach(k=>st[k].clear());st.nat='';st.stay=null;st.stayTxt='';msg={};example=false;drawForm();fit();draw()}});
+$('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(e.isComposing)return;e.target.id==='stay'?setStay():addText(e.target.id)}});
+$('form').addEventListener('change',e=>{if(e.target.id==='nat'){st.nat=e.target.value;example=false;drawForm()}else if(e.target.id==='stay'&&STAYS.some(s=>s.n.includes(e.target.value)))setStay()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){st.tab=b.dataset.tab;fit();draw()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(b){const v=V.find(x=>x.id===b.dataset.show),p=xy(v.p);view.x=p[0];view.y=p[1];view.k=Math.max(view.k,110);select(v.id);$('mapbox').scrollIntoView({block:'center',behavior:'smooth'})}});
+$('list').addEventListener('toggle',e=>{const d=e.target.dataset?.d;if(d)e.target.open?open.add(d):open.delete(d)},true);
+$('lang').onclick=()=>{L=1-L;msg={};if(st.stay)st.stayTxt=T(st.stay.n);statics();drawForm();draw()};
+const zoom=(f,x=W/2,y=H/2)=>{const k=Math.max(10,Math.min(400,view.k*f)),r=1/view.k-1/k;view.x+=(x-W/2)*r;view.y+=(y-H/2)*r;view.k=k;drawMap()};
+$('zin').onclick=()=>zoom(1.5);$('zout').onclick=()=>zoom(1/1.5);$('zfit').onclick=()=>{fit();drawMap()};
+{const s=$('map'),P=new Map();let moved=0,down=null;
+ const pos=e=>{const r=s.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ s.addEventListener('pointerdown',e=>{if(!P.size){moved=0;down=e.target.closest('.mk')?.dataset.id}P.set(e.pointerId,pos(e));s.setPointerCapture(e.pointerId)});
+ s.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const a=P.get(e.pointerId),b=pos(e);
+  if(P.size===1){moved+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(moved>6){view.x-=(b[0]-a[0])/view.k;view.y-=(b[1]-a[1])/view.k;drawMap()}P.set(e.pointerId,b)}
+  else{const o=[...P].find(q=>q[0]!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1]),d1=Math.hypot(b[0]-o[0],b[1]-o[1]);moved=99;P.set(e.pointerId,b);if(d0>5)zoom(d1/d0,(b[0]+o[0])/2,(b[1]+o[1])/2)}});
+ s.addEventListener('pointerup',e=>{const one=P.size===1;P.delete(e.pointerId);if(!one||moved>6)return;
+  if(pick){const q=pos(e);st.stay={n:['지도에서 찍은 곳','your map pin'],p:inv(...q)};st.stayTxt=T(st.stay.n);msg.stay=T(['지도에서 찍은 위치를 기준으로 계산해요.','Measuring from your map pin.']);pick=false;example=false;drawForm();draw()}
+  else if(down)select(down,true)});
+ s.addEventListener('pointercancel',e=>P.delete(e.pointerId));
+ s.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,...pos(e))},{passive:false});
+ s.addEventListener('keydown',e=>{const k=e.target.closest('.mk');if(k&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(k.dataset.id,true)}})}
+statics();drawForm();W=$('map').clientWidth;H=$('map').clientHeight;order=rank();fit();draw();
+let lastW=W;new ResizeObserver(()=>{const w=$('map').clientWidth;if(Math.abs(w-lastW)>2){lastW=w;W=w;H=$('map').clientHeight;fit();drawMap()}}).observe($('map'));
+}
+</script>
+</body>
+</html>
