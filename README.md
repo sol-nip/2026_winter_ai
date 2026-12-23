@@ -2,7 +2,7 @@
 
 여행지에서 고향 음식과 비슷한 맛을 찾아주는 맛집 추천 웹사이트
 
-2026학년도 겨울계절학기 「실전형 AI활용」 팀 프로젝트 (4인 1팀)
+**[▶ TasteBridge 바로 실행하기 (v2)](https://sol-nip.github.io/2026_winter_ai/docs/day2-app/v2.html)** · [이전 버전 (v1)](https://sol-nip.github.io/2026_winter_ai/docs/day2-app/v1.html)
 
 ## 폴더 구조
 
